@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminRules.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Smart Parking</a> &gt; <a href="index.source.html" class="el_package">com.smartparking.rules</a> &gt; <span class="el_source">AdminRules.java</span></div><h1>AdminRules.java</h1><pre class="source lang-java linenums">package com.smartparking.rules;
+
+import static com.smartparking.rules.RuleException.require;
+
+import com.smartparking.model.Role;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+/** Requirements R16 to R20: parking administration and limits. */
+<span class="fc" id="L10">public class AdminRules {</span>
+    public static final int DAILY_LIMIT = 3;
+
+    /** R16. Returns the spot code. */
+    public String addSpot(Role actor, int floor, int number, boolean exists,
+                          int spotsOnFloor, int floorCapacity) {
+<span class="fc" id="L16">        requireAdmin(actor);</span>
+<span class="fc bfc" id="L17" title="All 4 branches covered.">        require(floor &gt;= 1 &amp;&amp; floor &lt;= 5, &quot;Floor must be 1-5&quot;);</span>
+<span class="fc bfc" id="L18" title="All 4 branches covered.">        require(number &gt;= 1 &amp;&amp; number &lt;= 99, &quot;Spot number must be 1-99&quot;);</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        require(!exists, &quot;Spot already exists&quot;);</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        require(spotsOnFloor &lt; floorCapacity, &quot;Floor is full&quot;);</span>
+<span class="fc" id="L21">        return String.format(&quot;F%d-%02d&quot;, floor, number);</span>
+    }
+
+    /** R17 */
+    public String updateRate(Role actor, BigDecimal rate) {
+<span class="fc" id="L26">        requireAdmin(actor);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        require(rate != null, &quot;Rate is required&quot;);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        require(rate.stripTrailingZeros().scale() &lt;= 2, &quot;Use at most two decimal places&quot;);</span>
+<span class="fc bfc" id="L29" title="All 4 branches covered.">        require(rate.compareTo(new BigDecimal(&quot;0.25&quot;)) &gt;= 0 &amp;&amp; rate.compareTo(new BigDecimal(&quot;10.00&quot;)) &lt;= 0,</span>
+                &quot;Rate must be 0.25-10.00 JOD&quot;);
+<span class="fc" id="L31">        return &quot;Rate updated&quot;;</span>
+    }
+
+    /** R18 */
+    public String setFloorCapacity(Role actor, int capacity, int existingSpots) {
+<span class="fc" id="L36">        requireAdmin(actor);</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">        require(capacity &gt;= 1 &amp;&amp; capacity &lt;= 50, &quot;Capacity must be 1-50&quot;);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        require(capacity &gt;= existingSpots, &quot;Capacity is below the number of existing spots&quot;);</span>
+<span class="fc" id="L39">        return &quot;Capacity updated&quot;;</span>
+    }
+
+    /** R19. Returns the time the maintenance ends. */
+    public LocalDateTime scheduleMaintenance(Role actor, LocalDateTime now, int hours, boolean hasBooking) {
+<span class="fc" id="L44">        requireAdmin(actor);</span>
+<span class="fc bfc" id="L45" title="All 4 branches covered.">        require(hours &gt;= 1 &amp;&amp; hours &lt;= 72, &quot;Maintenance must be 1-72 hours&quot;);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        require(!hasBooking, &quot;Spot has a reservation in this period&quot;);</span>
+<span class="fc" id="L47">        return now.plusHours(hours);</span>
+    }
+
+    /** R20. Returns how many reservations remain today after this one. */
+    public int checkDailyLimit(int reservationsToday) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        require(reservationsToday &gt;= 0, &quot;Count cannot be negative&quot;);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        require(reservationsToday &lt; DAILY_LIMIT, &quot;Daily reservation limit reached (3)&quot;);</span>
+<span class="fc" id="L54">        return DAILY_LIMIT - reservationsToday - 1;</span>
+    }
+
+    private void requireAdmin(Role actor) {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        require(actor == Role.ADMIN, &quot;Administrator permission required&quot;);</span>
+<span class="fc" id="L59">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.0000</span></div></body></html>
