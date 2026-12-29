@@ -12,7 +12,7 @@ This project was developed for the **SE430 – Software Testing** course.
 |---|---:|
 | Hind Khaled Baniali | 182025 |
 | Dara Mohammed Obeidat | 171503 |
-| Mays Samer Alquah | 139668 |
+| Mays Samer Alqudah | 139668 |
 | Shaima'a Turki Radi Elfadly | 158399 |
 
 **Instructor:** Dr. Raed Shatnawi

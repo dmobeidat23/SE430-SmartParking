@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">smart-parking</a> &gt; <a href="index.source.html" class="el_package">com.smartparking.ui</a> &gt; <span class="el_source">AdminFrame.java</span></div><h1>AdminFrame.java</h1><pre class="source lang-java linenums">package com.smartparking.ui;
+
+import com.smartparking.model.Spot;
+import com.smartparking.model.SpotSize;
+import com.smartparking.model.User;
+import java.math.BigDecimal;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextField;
+
+public class AdminFrame extends JFrame {
+    private final Services services;
+    private final User admin;
+<span class="nc" id="L16">    private final JComboBox&lt;Spot&gt; spots = new JComboBox&lt;&gt;();</span>
+
+    public AdminFrame(Services services, User admin) {
+<span class="nc" id="L19">        super(&quot;Smart Parking - Administrator&quot;);</span>
+<span class="nc" id="L20">        this.services = services;</span>
+<span class="nc" id="L21">        this.admin = admin;</span>
+<span class="nc" id="L22">        JTabbedPane tabs = new JTabbedPane();</span>
+<span class="nc" id="L23">        tabs.addTab(&quot;Add spot&quot;, spotPanel());</span>
+<span class="nc" id="L24">        tabs.addTab(&quot;Floor capacity&quot;, capacityPanel());</span>
+<span class="nc" id="L25">        tabs.addTab(&quot;Rates&quot;, ratePanel());</span>
+<span class="nc" id="L26">        tabs.addTab(&quot;Maintenance&quot;, maintenancePanel());</span>
+<span class="nc" id="L27">        add(tabs);</span>
+<span class="nc" id="L28">        refresh();</span>
+<span class="nc" id="L29">        setSize(560, 320);</span>
+<span class="nc" id="L30">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L31">        setDefaultCloseOperation(EXIT_ON_CLOSE);</span>
+<span class="nc" id="L32">    }</span>
+
+    private JPanel spotPanel() {
+<span class="nc" id="L35">        JTextField floor = new JTextField();</span>
+<span class="nc" id="L36">        JTextField number = new JTextField();</span>
+<span class="nc" id="L37">        JComboBox&lt;SpotSize&gt; size = new JComboBox&lt;&gt;(SpotSize.values());</span>
+<span class="nc" id="L38">        return Forms.form(&quot;Floor (1-5)&quot;, floor, &quot;Number (1-99)&quot;, number, &quot;Size&quot;, size,</span>
+<span class="nc" id="L39">                &quot;&quot;, Forms.button(this, &quot;Add spot&quot;, () -&gt; {</span>
+<span class="nc" id="L40">                    String message = services.admin().addSpot(admin, Integer.parseInt(floor.getText().trim()),</span>
+<span class="nc" id="L41">                            Integer.parseInt(number.getText().trim()), (SpotSize) size.getSelectedItem());</span>
+<span class="nc" id="L42">                    refresh();</span>
+<span class="nc" id="L43">                    return message;</span>
+                }));
+    }
+
+    private JPanel capacityPanel() {
+<span class="nc" id="L48">        JTextField floor = new JTextField();</span>
+<span class="nc" id="L49">        JTextField capacity = new JTextField();</span>
+<span class="nc" id="L50">        return Forms.form(&quot;Floor&quot;, floor, &quot;Capacity (1-50)&quot;, capacity, &quot;&quot;, Forms.button(this, &quot;Save&quot;,</span>
+<span class="nc" id="L51">                () -&gt; services.admin().setCapacity(admin, Integer.parseInt(floor.getText().trim()),</span>
+<span class="nc" id="L52">                        Integer.parseInt(capacity.getText().trim()))));</span>
+    }
+
+    private JPanel ratePanel() {
+<span class="nc" id="L56">        JComboBox&lt;SpotSize&gt; size = new JComboBox&lt;&gt;(SpotSize.values());</span>
+<span class="nc" id="L57">        JTextField rate = new JTextField();</span>
+<span class="nc" id="L58">        return Forms.form(&quot;Size&quot;, size, &quot;Hourly rate (JOD)&quot;, rate, &quot;&quot;, Forms.button(this, &quot;Update rate&quot;,</span>
+<span class="nc" id="L59">                () -&gt; services.admin().updateRate(admin, (SpotSize) size.getSelectedItem(),</span>
+<span class="nc" id="L60">                        new BigDecimal(rate.getText().trim()))));</span>
+    }
+
+    private JPanel maintenancePanel() {
+<span class="nc" id="L64">        JTextField hours = new JTextField();</span>
+<span class="nc" id="L65">        return Forms.form(&quot;Spot&quot;, spots, &quot;Hours (1-72)&quot;, hours, &quot;&quot;, Forms.button(this, &quot;Schedule&quot;,</span>
+<span class="nc" id="L66">                () -&gt; services.admin().scheduleMaintenance(admin, (Spot) spots.getSelectedItem(),</span>
+<span class="nc" id="L67">                        Integer.parseInt(hours.getText().trim()))));</span>
+    }
+
+    private void refresh() {
+<span class="nc" id="L71">        spots.removeAllItems();</span>
+<span class="nc" id="L72">        services.admin().spots().forEach(spots::addItem);</span>
+<span class="nc" id="L73">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

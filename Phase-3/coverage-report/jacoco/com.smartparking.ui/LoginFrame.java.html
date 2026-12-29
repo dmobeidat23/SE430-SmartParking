@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">smart-parking</a> &gt; <a href="index.source.html" class="el_package">com.smartparking.ui</a> &gt; <span class="el_source">LoginFrame.java</span></div><h1>LoginFrame.java</h1><pre class="source lang-java linenums">package com.smartparking.ui;
+
+import com.smartparking.model.Role;
+import com.smartparking.model.User;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextField;
+
+public class LoginFrame extends JFrame {
+    public LoginFrame(Services services) {
+<span class="nc" id="L13">        super(&quot;Smart Parking - Sign in&quot;);</span>
+<span class="nc" id="L14">        JTabbedPane tabs = new JTabbedPane();</span>
+<span class="nc" id="L15">        tabs.addTab(&quot;Sign in&quot;, loginPanel(services));</span>
+<span class="nc bnc" id="L16" title="All 2 branches missed.">        if (!services.accounts().hasAdmin()) {</span>
+<span class="nc" id="L17">            tabs.addTab(&quot;Create administrator&quot;, registerPanel(services, true));</span>
+<span class="nc" id="L18">            tabs.setSelectedIndex(1);</span>
+        }
+<span class="nc" id="L20">        tabs.addTab(&quot;Register&quot;, registerPanel(services, false));</span>
+<span class="nc" id="L21">        add(tabs);</span>
+<span class="nc" id="L22">        setSize(520, 320);</span>
+<span class="nc" id="L23">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L24">        setDefaultCloseOperation(EXIT_ON_CLOSE);</span>
+<span class="nc" id="L25">    }</span>
+
+    private JPanel loginPanel(Services services) {
+<span class="nc" id="L28">        JTextField email = new JTextField();</span>
+<span class="nc" id="L29">        JPasswordField password = new JPasswordField();</span>
+<span class="nc" id="L30">        return Forms.form(&quot;Email&quot;, email, &quot;Password&quot;, password, &quot;&quot;, Forms.button(this, &quot;Sign in&quot;, () -&gt; {</span>
+<span class="nc" id="L31">            User user = services.accounts().login(email.getText().trim(), new String(password.getPassword()));</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">            JFrame next = user.role() == Role.ADMIN</span>
+<span class="nc" id="L33">                    ? new AdminFrame(services, user) : new CustomerFrame(services, user);</span>
+<span class="nc" id="L34">            next.setVisible(true);</span>
+<span class="nc" id="L35">            dispose();</span>
+<span class="nc" id="L36">            return null;</span>
+        }));
+    }
+
+    private JPanel registerPanel(Services services, boolean admin) {
+<span class="nc" id="L41">        JTextField name = new JTextField();</span>
+<span class="nc" id="L42">        JTextField email = new JTextField();</span>
+<span class="nc" id="L43">        JTextField age = new JTextField();</span>
+<span class="nc" id="L44">        JPasswordField password = new JPasswordField();</span>
+<span class="nc" id="L45">        return Forms.form(&quot;Full name&quot;, name, &quot;Email&quot;, email, &quot;Age&quot;, age, &quot;Password&quot;, password,</span>
+<span class="nc" id="L46">                &quot;&quot;, Forms.button(this, &quot;Create account&quot;, () -&gt; {</span>
+<span class="nc" id="L47">                    int years = Integer.parseInt(age.getText().trim());</span>
+<span class="nc" id="L48">                    String secret = new String(password.getPassword());</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">                    return admin</span>
+<span class="nc" id="L50">                            ? services.accounts().createFirstAdmin(name.getText(), email.getText().trim(), years, secret)</span>
+<span class="nc" id="L51">                            : services.accounts().register(name.getText(), email.getText().trim(), years, secret);</span>
+                }));
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

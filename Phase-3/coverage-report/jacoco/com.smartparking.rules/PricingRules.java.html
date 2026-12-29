@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PricingRules.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">smart-parking</a> &gt; <a href="index.source.html" class="el_package">com.smartparking.rules</a> &gt; <span class="el_source">PricingRules.java</span></div><h1>PricingRules.java</h1><pre class="source lang-java linenums">package com.smartparking.rules;
+
+import static com.smartparking.rules.RuleException.require;
+
+import com.smartparking.model.ReservationStatus;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+/** Requirements R11 to R15: pricing and payments. Money is in JOD with two decimals. */
+<span class="fc" id="L10">public class PricingRules {</span>
+<span class="fc" id="L11">    private static final BigDecimal MAX_PAYMENT = new BigDecimal(&quot;500.00&quot;);</span>
+
+    /** R11. Every started hour is charged. */
+    public BigDecimal calculateFee(int minutes, BigDecimal hourlyRate) {
+<span class="fc bfc" id="L15" title="All 4 branches covered.">        require(minutes &gt;= 1 &amp;&amp; minutes &lt;= 1440, &quot;Minutes must be 1-1440&quot;);</span>
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        require(hourlyRate != null &amp;&amp; hourlyRate.signum() &gt; 0, &quot;Hourly rate must be positive&quot;);</span>
+<span class="fc" id="L17">        int hours = (minutes + 59) / 60;</span>
+<span class="fc" id="L18">        return money(hourlyRate.multiply(BigDecimal.valueOf(hours)));</span>
+    }
+
+    /** R12 */
+    public BigDecimal applyDiscount(BigDecimal fee, int hours) {
+<span class="fc bfc" id="L23" title="All 4 branches covered.">        require(fee != null &amp;&amp; fee.signum() &gt;= 0, &quot;Fee cannot be negative&quot;);</span>
+<span class="fc bfc" id="L24" title="All 4 branches covered.">        require(hours &gt;= 1 &amp;&amp; hours &lt;= 24, &quot;Hours must be 1-24&quot;);</span>
+<span class="fc" id="L25">        BigDecimal factor = BigDecimal.ONE;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (hours &gt;= 10) {</span>
+<span class="fc" id="L27">            factor = new BigDecimal(&quot;0.80&quot;);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        } else if (hours &gt;= 5) {</span>
+<span class="fc" id="L29">            factor = new BigDecimal(&quot;0.90&quot;);</span>
+        }
+<span class="fc" id="L31">        return money(fee.multiply(factor));</span>
+    }
+
+    /** R13 */
+    public BigDecimal latePenalty(int minutesLate) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        require(minutesLate &gt;= 0, &quot;Late minutes cannot be negative&quot;);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (minutesLate &lt;= 15) {</span>
+<span class="fc" id="L38">            return money(BigDecimal.ZERO);</span>
+        }
+<span class="fc" id="L40">        BigDecimal penalty = new BigDecimal(&quot;2.00&quot;);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (minutesLate &gt; 60) {</span>
+<span class="fc" id="L42">            int extraHours = (minutesLate - 60 + 59) / 60;</span>
+<span class="fc" id="L43">            penalty = penalty.add(new BigDecimal(&quot;1.50&quot;).multiply(BigDecimal.valueOf(extraHours)));</span>
+        }
+<span class="fc" id="L45">        return money(penalty);</span>
+    }
+
+    /** R14. Returns the change. */
+    public BigDecimal validatePayment(BigDecimal amountDue, BigDecimal amountPaid) {
+<span class="fc bfc" id="L50" title="All 4 branches covered.">        require(amountDue != null &amp;&amp; amountDue.signum() &gt; 0, &quot;Amount due must be positive&quot;);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        require(amountPaid != null, &quot;Payment amount is required&quot;);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        require(amountPaid.stripTrailingZeros().scale() &lt;= 2, &quot;Use at most two decimal places&quot;);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        require(amountPaid.compareTo(MAX_PAYMENT) &lt;= 0, &quot;Maximum payment is 500.00 JOD&quot;);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        require(amountPaid.compareTo(amountDue) &gt;= 0, &quot;Insufficient payment&quot;);</span>
+<span class="fc" id="L55">        return money(amountPaid.subtract(amountDue));</span>
+    }
+
+    /** R15. Cancels a reservation and returns the refund. */
+    public BigDecimal cancellationRefund(ReservationStatus status, BigDecimal paid, long minutesBeforeStart) {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        require(status == ReservationStatus.CONFIRMED, &quot;Only a confirmed reservation can be cancelled&quot;);</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        require(paid != null &amp;&amp; paid.signum() &gt;= 0, &quot;Paid amount cannot be negative&quot;);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        require(minutesBeforeStart &gt; 0, &quot;Cannot cancel after the start time&quot;);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (minutesBeforeStart &gt;= 1440) {</span>
+<span class="fc" id="L64">            return money(paid);</span>
+        }
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (minutesBeforeStart &gt;= 120) {</span>
+<span class="fc" id="L67">            return money(paid.multiply(new BigDecimal(&quot;0.50&quot;)));</span>
+        }
+<span class="fc" id="L69">        return money(BigDecimal.ZERO);</span>
+    }
+
+    private static BigDecimal money(BigDecimal value) {
+<span class="fc" id="L73">        return value.setScale(2, RoundingMode.HALF_UP);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

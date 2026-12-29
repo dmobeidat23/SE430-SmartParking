@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Forms.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">smart-parking</a> &gt; <a href="index.source.html" class="el_package">com.smartparking.ui</a> &gt; <span class="el_source">Forms.java</span></div><h1>Forms.java</h1><pre class="source lang-java linenums">package com.smartparking.ui;
+
+import com.smartparking.rules.RuleException;
+import java.awt.Component;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.function.Supplier;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
+/** Small helpers shared by the screens. */
+final class Forms {
+    private Forms() { }
+
+    /** A two-column form. Items are label, field, label, field... */
+    static JPanel form(Object... items) {
+<span class="nc" id="L21">        JPanel panel = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L22">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L23">        c.insets = new Insets(4, 6, 4, 6);</span>
+<span class="nc" id="L24">        c.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        for (int i = 0; i &lt; items.length; i += 2) {</span>
+<span class="nc" id="L26">            c.gridy = i / 2;</span>
+<span class="nc" id="L27">            c.gridx = 0;</span>
+<span class="nc" id="L28">            c.weightx = 0;</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">            panel.add(items[i] instanceof String text ? new JLabel(text) : (JComponent) items[i], c);</span>
+<span class="nc" id="L30">            c.gridx = 1;</span>
+<span class="nc" id="L31">            c.weightx = 1;</span>
+<span class="nc" id="L32">            panel.add((JComponent) items[i + 1], c);</span>
+        }
+<span class="nc" id="L34">        JPanel top = new JPanel(new java.awt.BorderLayout());</span>
+<span class="nc" id="L35">        top.add(panel, java.awt.BorderLayout.NORTH);</span>
+<span class="nc" id="L36">        return top;</span>
+    }
+
+    static JButton button(Component parent, String text, Supplier&lt;String&gt; action) {
+<span class="nc" id="L40">        JButton button = new JButton(text);</span>
+<span class="nc" id="L41">        button.addActionListener(event -&gt; run(parent, action));</span>
+<span class="nc" id="L42">        return button;</span>
+    }
+
+    /** Runs an action and shows its result or its validation message. */
+    static void run(Component parent, Supplier&lt;String&gt; action) {
+        try {
+<span class="nc" id="L48">            String message = action.get();</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">            if (message != null) {</span>
+<span class="nc" id="L50">                JOptionPane.showMessageDialog(parent, message);</span>
+            }
+<span class="nc" id="L52">        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L53">            error(parent, &quot;Enter a valid number&quot;);</span>
+<span class="nc" id="L54">        } catch (java.time.format.DateTimeParseException e) {</span>
+<span class="nc" id="L55">            error(parent, &quot;Use the date format yyyy-MM-dd HH:mm&quot;);</span>
+<span class="nc" id="L56">        } catch (RuleException | IllegalStateException e) {</span>
+<span class="nc" id="L57">            error(parent, e.getMessage());</span>
+<span class="nc" id="L58">        }</span>
+<span class="nc" id="L59">    }</span>
+
+    private static void error(Component parent, String message) {
+<span class="nc" id="L62">        JOptionPane.showMessageDialog(parent, message, &quot;Error&quot;, JOptionPane.ERROR_MESSAGE);</span>
+<span class="nc" id="L63">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

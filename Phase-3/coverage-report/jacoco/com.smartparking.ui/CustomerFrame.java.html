@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CustomerFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">smart-parking</a> &gt; <a href="index.source.html" class="el_package">com.smartparking.ui</a> &gt; <span class="el_source">CustomerFrame.java</span></div><h1>CustomerFrame.java</h1><pre class="source lang-java linenums">package com.smartparking.ui;
+
+import com.smartparking.model.Reservation;
+import com.smartparking.model.Spot;
+import com.smartparking.model.User;
+import com.smartparking.model.Vehicle;
+import java.awt.BorderLayout;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
+public class CustomerFrame extends JFrame {
+<span class="nc" id="L23">    private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;);</span>
+
+    private final Services services;
+    private final User user;
+<span class="nc" id="L27">    private final JComboBox&lt;Vehicle&gt; vehicles = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L28">    private final JComboBox&lt;Spot&gt; spots = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L29">    private final DefaultTableModel table = new DefaultTableModel(</span>
+            new String[] {&quot;ID&quot;, &quot;Spot&quot;, &quot;Start&quot;, &quot;Minutes&quot;, &quot;Status&quot;, &quot;Paid (JOD)&quot;}, 0);
+
+    public CustomerFrame(Services services, User user) {
+<span class="nc" id="L33">        super(&quot;Smart Parking - &quot; + user.fullName());</span>
+<span class="nc" id="L34">        this.services = services;</span>
+<span class="nc" id="L35">        this.user = user;</span>
+<span class="nc" id="L36">        JTabbedPane tabs = new JTabbedPane();</span>
+<span class="nc" id="L37">        tabs.addTab(&quot;Reserve&quot;, reservePanel());</span>
+<span class="nc" id="L38">        tabs.addTab(&quot;My reservations&quot;, reservationsPanel());</span>
+<span class="nc" id="L39">        tabs.addTab(&quot;Vehicles&quot;, vehiclePanel());</span>
+<span class="nc" id="L40">        tabs.addTab(&quot;Password&quot;, passwordPanel());</span>
+<span class="nc" id="L41">        add(tabs);</span>
+<span class="nc" id="L42">        refresh();</span>
+<span class="nc" id="L43">        setSize(720, 440);</span>
+<span class="nc" id="L44">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L45">        setDefaultCloseOperation(EXIT_ON_CLOSE);</span>
+<span class="nc" id="L46">    }</span>
+
+    private JPanel vehiclePanel() {
+<span class="nc" id="L49">        JTextField plate = new JTextField();</span>
+<span class="nc" id="L50">        JTextField year = new JTextField();</span>
+<span class="nc" id="L51">        JTextField height = new JTextField();</span>
+<span class="nc" id="L52">        return Forms.form(&quot;Plate (12-34567)&quot;, plate, &quot;Model year&quot;, year, &quot;Height (cm)&quot;, height,</span>
+<span class="nc" id="L53">                &quot;&quot;, Forms.button(this, &quot;Add vehicle&quot;, () -&gt; {</span>
+<span class="nc" id="L54">                    String message = services.accounts().addVehicle(user, plate.getText().trim(),</span>
+<span class="nc" id="L55">                            Integer.parseInt(year.getText().trim()), Integer.parseInt(height.getText().trim()));</span>
+<span class="nc" id="L56">                    refresh();</span>
+<span class="nc" id="L57">                    return message;</span>
+                }));
+    }
+
+    private JPanel reservePanel() {
+<span class="nc" id="L62">        JTextField start = new JTextField(LocalDateTime.now().plusHours(1).format(FORMAT));</span>
+<span class="nc" id="L63">        JTextField minutes = new JTextField(&quot;120&quot;);</span>
+<span class="nc" id="L64">        JTextField payment = new JTextField();</span>
+<span class="nc" id="L65">        JButton search = Forms.button(this, &quot;Search free spots&quot;, () -&gt; {</span>
+<span class="nc" id="L66">            Vehicle vehicle = selectedVehicle();</span>
+<span class="nc" id="L67">            int duration = Integer.parseInt(minutes.getText().trim());</span>
+<span class="nc" id="L68">            spots.removeAllItems();</span>
+<span class="nc" id="L69">            services.reservations().availableSpots(vehicle.size(),</span>
+<span class="nc" id="L70">                    LocalDateTime.parse(start.getText().trim(), FORMAT), duration).forEach(spots::addItem);</span>
+<span class="nc" id="L71">            return spots.getItemCount() + &quot; spot(s) free. Price &quot;</span>
+<span class="nc" id="L72">                    + services.reservations().quote(vehicle.size(), duration) + &quot; JOD&quot;;</span>
+        });
+<span class="nc" id="L74">        JButton reserve = Forms.button(this, &quot;Reserve and pay&quot;, () -&gt; {</span>
+<span class="nc" id="L75">            Spot spot = (Spot) spots.getSelectedItem();</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">            if (spot == null) {</span>
+<span class="nc" id="L77">                return &quot;Search for a free spot first&quot;;</span>
+            }
+<span class="nc" id="L79">            String message = services.reservations().reserve(user, selectedVehicle(), spot,</span>
+<span class="nc" id="L80">                    LocalDateTime.parse(start.getText().trim(), FORMAT),</span>
+<span class="nc" id="L81">                    Integer.parseInt(minutes.getText().trim()), new BigDecimal(payment.getText().trim()));</span>
+<span class="nc" id="L82">            refresh();</span>
+<span class="nc" id="L83">            return message;</span>
+        });
+<span class="nc" id="L85">        return Forms.form(&quot;Vehicle&quot;, vehicles, &quot;Start&quot;, start, &quot;Duration (minutes)&quot;, minutes, &quot;&quot;, search,</span>
+                &quot;Free spot&quot;, spots, &quot;Payment (JOD)&quot;, payment, &quot;&quot;, reserve);
+    }
+
+    private JPanel reservationsPanel() {
+<span class="nc" id="L90">        JTable view = new JTable(table);</span>
+<span class="nc" id="L91">        JTextField extra = new JTextField(&quot;60&quot;, 5);</span>
+<span class="nc" id="L92">        JTextField payment = new JTextField(&quot;10&quot;, 5);</span>
+<span class="nc" id="L93">        JPanel buttons = new JPanel();</span>
+<span class="nc" id="L94">        buttons.add(Forms.button(this, &quot;Check in&quot;, () -&gt; after(services.reservations().checkIn(selected(view)))));</span>
+<span class="nc" id="L95">        buttons.add(Forms.button(this, &quot;Check out&quot;, () -&gt; after(services.reservations().checkOut(selected(view)))));</span>
+<span class="nc" id="L96">        buttons.add(Forms.button(this, &quot;Cancel&quot;, () -&gt; after(services.reservations().cancel(selected(view)))));</span>
+<span class="nc" id="L97">        buttons.add(new javax.swing.JLabel(&quot;Minutes&quot;));</span>
+<span class="nc" id="L98">        buttons.add(extra);</span>
+<span class="nc" id="L99">        buttons.add(new javax.swing.JLabel(&quot;Pay&quot;));</span>
+<span class="nc" id="L100">        buttons.add(payment);</span>
+<span class="nc" id="L101">        buttons.add(Forms.button(this, &quot;Extend&quot;, () -&gt; after(services.reservations().extend(selected(view),</span>
+<span class="nc" id="L102">                Integer.parseInt(extra.getText().trim()), new BigDecimal(payment.getText().trim())))));</span>
+<span class="nc" id="L103">        JPanel panel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L104">        panel.add(new JScrollPane(view));</span>
+<span class="nc" id="L105">        panel.add(buttons, BorderLayout.SOUTH);</span>
+<span class="nc" id="L106">        return panel;</span>
+    }
+
+    private JPanel passwordPanel() {
+<span class="nc" id="L110">        JPasswordField current = new JPasswordField();</span>
+<span class="nc" id="L111">        JPasswordField next = new JPasswordField();</span>
+<span class="nc" id="L112">        return Forms.form(&quot;Current password&quot;, current, &quot;New password&quot;, next,</span>
+<span class="nc" id="L113">                &quot;&quot;, Forms.button(this, &quot;Change password&quot;, () -&gt; services.accounts().changePassword(</span>
+<span class="nc" id="L114">                        user, new String(current.getPassword()), new String(next.getPassword()))));</span>
+    }
+
+    private Vehicle selectedVehicle() {
+<span class="nc" id="L118">        Vehicle vehicle = (Vehicle) vehicles.getSelectedItem();</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        if (vehicle == null) {</span>
+<span class="nc" id="L120">            throw new com.smartparking.rules.RuleException(&quot;Add a vehicle first&quot;);</span>
+        }
+<span class="nc" id="L122">        return vehicle;</span>
+    }
+
+    private int selected(JTable view) {
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        if (view.getSelectedRow() &lt; 0) {</span>
+<span class="nc" id="L127">            throw new com.smartparking.rules.RuleException(&quot;Select a reservation first&quot;);</span>
+        }
+<span class="nc" id="L129">        return (Integer) table.getValueAt(view.getSelectedRow(), 0);</span>
+    }
+
+    private String after(String message) {
+<span class="nc" id="L133">        refresh();</span>
+<span class="nc" id="L134">        return message;</span>
+    }
+
+    private void refresh() {
+<span class="nc" id="L138">        vehicles.removeAllItems();</span>
+<span class="nc" id="L139">        services.accounts().vehicles(user).forEach(vehicles::addItem);</span>
+<span class="nc" id="L140">        table.setRowCount(0);</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        for (Reservation r : services.reservations().reservations(user)) {</span>
+<span class="nc" id="L142">            table.addRow(new Object[] {r.id(), r.spotCode(), r.start().format(FORMAT), r.minutes(),</span>
+<span class="nc" id="L143">                    r.status(), r.paid()});</span>
+<span class="nc" id="L144">        }</span>
+<span class="nc" id="L145">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
