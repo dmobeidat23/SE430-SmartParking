@@ -3,6 +3,9 @@
 SE430 Software Testing project, Fall 2026. A parking reservation desktop application.
 Java 17, Swing, SQLite, Maven, JUnit 5, JaCoCo.
 
+Team: Dara Obaidat, Hind Baniali, Shaimaa Elfadly, Mays Alqudah.
+Instructor: Dr. Raed Shatnawi.
+
 ## How to run
 
 - Application: `mvn compile exec:java` (or run `com.smartparking.App` in IntelliJ).
@@ -14,6 +17,7 @@ Java 17, Swing, SQLite, Maven, JUnit 5, JaCoCo.
 
 | Folder | Content |
 |---|---|
+| `docs/` | Project reports (proposal, requirements, test tables, final report) |
 | `features/` | The 20 requirements (R01-R20) written in Gherkin |
 | `src/main/java/com/smartparking/ui` | Swing screens |
 | `src/main/java/com/smartparking/service` | Application services |
