@@ -1,60 +1,41 @@
 # Smart Parking Management System
 
-## Project Overview
+SE430 Software Testing project, Fall 2026. A parking reservation desktop application.
+Java 17, Swing, SQLite, Maven, JUnit 5, JaCoCo.
 
-The **Smart Parking Management System** is a Java-based desktop application designed to support parking operations. It provides a graphical user interface for customer and parking-management workflows and uses SQLite for data storage.
+## How to run
 
-This project was developed for the **SE430 – Software Testing** course.
+- Application: `mvn compile exec:java` (or run `com.smartparking.App` in IntelliJ).
+  On the first run, create the administrator account.
+- Tests: `mvn verify`
+- Coverage report (created by `mvn verify`): `target/site/jacoco/index.html`
 
-## Team Members
+## Project structure
 
-| Name | University ID |
-|---|---:|
-| Hind Khaled Baniali | 182025 |
-| Dara Mohammed Obeidat | 171503 |
-| Mays Samer Alqudah | 139668 |
-| Shaima'a Turki Radi Elfadly | 158399 |
+| Folder | Content |
+|---|---|
+| `features/` | The 20 requirements (R01-R20) written in Gherkin |
+| `src/main/java/com/smartparking/ui` | Swing screens |
+| `src/main/java/com/smartparking/service` | Application services |
+| `src/main/java/com/smartparking/rules` | Business rules of R01-R20 |
+| `src/main/java/com/smartparking/model` | Data classes |
+| `src/main/java/com/smartparking/db` | SQLite database access |
+| `src/test/java/com/smartparking` | All tests |
 
-**Instructor:** Dr. Raed Shatnawi
+## Tests
 
-## Technologies
+| Test files | What they test |
+|---|---|
+| `rules/*BlackBoxTest` | Equivalence partitioning and boundary values |
+| `rules/*WhiteBoxTest` | Statement and branch coverage |
+| `service/ServiceTest` | Services with a temporary database |
+| `JUnitFeaturesTest` | Demonstration of JUnit 5 features |
 
-- Java 17
-- Java Swing
-- SQLite
-- Maven
-- JUnit 5
-- JaCoCo
-- Gherkin (BDD feature files)
+| Rule tests | Requirements |
+|---|---|
+| `Account...` | R01-R05 |
+| `Reservation...` | R06-R10 |
+| `Pricing...` | R11-R15 |
+| `Admin...` | R16-R20 |
 
-## Repository Structure
-
-```text
-SE430-SmartParking/
-├── Phase-0/    # Project proposal
-├── Phase-1/    # Requirements and application source code
-├── Phase-2/    # Black-box testing: equivalence partitioning and boundary value analysis
-├── Phase-3/    # White-box testing and coverage report
-└── Final/      # Final project report
-```
-
-## Testing
-
-The project materials include:
-
-- BDD feature files describing system behaviour.
-- Black-box test design using equivalence partitioning and boundary value analysis.
-- White-box tests for statement and branch coverage.
-- A JaCoCo coverage report in the Phase-3 folder.
-
-## Running the Application
-
-1. Install a JDK compatible with Java 17 and Apache Maven.
-2. Open the Maven project located in `Phase-1/github-upload` using IntelliJ IDEA.
-3. Allow IntelliJ IDEA to load the Maven dependencies.
-4. Run the application's main class, `App`.
-
-## Notes
-
-- The project is an academic software-testing project.
-- Review the phase folders for the corresponding deliverables, test cases, and reports.
+Each table case has an ID, for example `R01-BVA-002`: requirement R01, boundary value analysis, case 2.
