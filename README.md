@@ -5,6 +5,11 @@ Java 17, Swing, SQLite, Maven, JUnit 5, JaCoCo.
 
 Team: Dara Obaidat, Hind Baniali, Shaimaa Elfadly, Mays Alqudah.
 Instructor: Dr. Raed Shatnawi.
+## Final Project Report
+
+The complete report includes all 20 BDD requirements, black-box and white-box test cases, and code coverage results.
+
+[View Final Project Report (PDF)](docs/SE430_Final_Report.pdf)
 
 ## How to run
 
