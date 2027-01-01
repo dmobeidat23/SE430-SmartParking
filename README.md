@@ -22,7 +22,7 @@ The complete report includes all 20 BDD requirements, black-box and white-box te
 
 | Folder | Content |
 |---|---|
-| `docs/` | Project reports (proposal, requirements, test tables, final report) |
+| `docs/` | Project reports ( Project proposal and consolidated final report ) |
 | `features/` | The 20 requirements (R01-R20) written in Gherkin |
 | `src/main/java/com/smartparking/ui` | Swing screens |
 | `src/main/java/com/smartparking/service` | Application services |
